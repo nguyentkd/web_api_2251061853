@@ -1,0 +1,81 @@
+// Prisma schema for web_api_2251061853
+// Database file name must match db_exam_<studentId>
+// Using SQLite for portability
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model customers {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  password     String
+  full_name    String
+  phone_number String?
+  address      String?
+  city         String?
+  postal_code  String?
+  created_at   DateTime  @default(now())
+  updated_at   DateTime  @updatedAt
+  is_active    Boolean   @default(true)
+
+  orders       orders[]
+}
+
+model products {
+  id            Int       @id @default(autoincrement())
+  name          String
+  description   String?
+  price         Decimal
+  category      String
+  brand         String?
+  stock         Int       @default(0)
+  image_url     String?
+  rating        Decimal   @default(0)
+  review_count  Int       @default(0)
+  is_available  Boolean   @default(true)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  order_items   order_items[]
+}
+
+model orders {
+  id             Int          @id @default(autoincrement())
+  customer_id    Int
+  order_number   String       @unique
+  subtotal       Decimal
+  shipping_fee   Decimal      @default(0)
+  total          Decimal
+  order_date     DateTime     @default(now())
+  shipping_address String
+  status         String       @default("pending")
+  payment_method String?
+  payment_status String       @default("pending")
+  notes          String?
+  created_at     DateTime     @default(now())
+  updated_at     DateTime     @updatedAt
+
+  customer       customers    @relation(fields: [customer_id], references: [id], onDelete: Restrict)
+  order_items    order_items[]
+}
+
+model order_items {
+  id         Int      @id @default(autoincrement())
+  order_id   Int
+  product_id Int
+  quantity   Int
+  price      Decimal
+  created_at DateTime @default(now())
+
+  order   orders   @relation(fields: [order_id], references: [id], onDelete: Cascade)
+  product products @relation(fields: [product_id], references: [id], onDelete: Restrict)
+
+  @@index([order_id])
+  @@index([product_id])
+}
